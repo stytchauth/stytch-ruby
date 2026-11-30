@@ -29,6 +29,12 @@ module Stytch
     end
   end
 
+  class JWTNotM2MTokenError < StandardError
+    def initialize(msg = 'JWT is not an M2M token')
+      super
+    end
+  end
+
   class TokenMissingScopeError < StandardError
     def initialize(scope)
       msg = "Missing required scope #{scope}"

@@ -180,6 +180,9 @@ module Stytch
       begin
         decoded_token = JWT.decode jwt, nil, true,
                                    { jwks: @jwks_cache.loader, iss: valid_issuers, verify_iss: true, aud: @project_id, verify_aud: true, algorithms: ['RS256'], nbf_leeway: clock_tolerance_seconds }
+        # Session JWTs are signed with the same project keys, so they must be rejected explicitly.
+        raise JWTNotM2MTokenError if decoded_token[0].key?('https://stytch.com/session')
+
         decoded_token[0]
       rescue JWT::InvalidIssuerError
         raise JWTInvalidIssuerError
