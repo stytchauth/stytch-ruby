@@ -14,7 +14,7 @@ class MockConnection
     @mock_responses = {}
   end
 
-  def get(path, _headers)
+  def get(path, _params = nil, _headers = nil)
     # Return a mock response object with a body method
     OpenStruct.new(body: @mock_responses[path] || { 'keys' => [] })
   end

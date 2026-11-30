@@ -7,6 +7,7 @@ module Stytch
     def get_request(path, headers)
       @connection.get(
         path,
+        nil,
         headers
       ).body
     end
@@ -30,6 +31,7 @@ module Stytch
     def delete_request(path, headers)
       @connection.delete(
         path,
+        nil,
         headers
       ).body
     end
