@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'spec_helper'
+require 'faraday'
 
 class TestRequestHelper
   include Stytch::RequestHelper
@@ -8,6 +9,35 @@ end
 
 RSpec.describe Stytch::RequestHelper do
   let(:helper) { TestRequestHelper.new }
+
+  describe 'headers on GET and DELETE' do
+    let(:seen) { {} }
+    let(:headers) { { 'X-Stytch-Member-Session' => 'secret-jwt' } }
+
+    before do
+      captured = seen
+      stubs = Faraday::Adapter::Test::Stubs.new do |stub|
+        handler = lambda do |env|
+          captured[:query] = env.url.query
+          captured[:headers] = env.request_headers
+          [200, {}, '{}']
+        end
+        stub.get('/v1/test', &handler)
+        stub.delete('/v1/test', &handler)
+      end
+      connection = Faraday.new(url: 'https://test.stytch.com') { |f| f.adapter :test, stubs }
+      helper.instance_variable_set(:@connection, connection)
+    end
+
+    %i[get_request delete_request].each do |method|
+      it "#{method} sends headers as headers, not query params" do
+        helper.send(method, '/v1/test', headers)
+
+        expect(seen[:query]).to be_nil
+        expect(seen[:headers]['X-Stytch-Member-Session']).to eq('secret-jwt')
+      end
+    end
+  end
 
   describe '#request_with_query_params' do
     it 'URL encodes query parameters correctly' do
