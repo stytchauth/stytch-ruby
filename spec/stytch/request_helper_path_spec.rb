@@ -11,7 +11,8 @@ RSpec.describe Stytch::RequestHelper do
     end.new(connection)
   end
 
-  ['../x', '..', 'a/../b', '%2e%2e/x', 'a%2Fb', 'a?b=1', 'a#b', 'a\\b'].each do |bad|
+  ['../x', '..', 'a/../b', '%2e%2e/x', 'a%2Fb', 'a?b=1', 'a#b', 'a\\b',
+   '%252e%252e/x', '%25252e%25252e/x', '%25%32%65%25%32%65/x', 'a%252Fb', '%2525252525252e'].each do |bad|
     it "rejects #{bad.inspect}" do
       expect { client.delete_request("/v1/b2b/organizations/#{bad}", {}) }.to raise_error(ArgumentError)
       expect { client.post_request("/v1/b2b/organizations/#{bad}/members", {}, {}) }.to raise_error(ArgumentError)
@@ -27,5 +28,6 @@ RSpec.describe Stytch::RequestHelper do
     path = client.request_with_query_params('/v1/users/user-test-123', { 'a' => '../b' })
     expect { client.get_request(path, {}) }.not_to raise_error
     expect { client.delete_request('/v1/b2b/organizations/organization-test-1/members/member-test-2', {}) }.not_to raise_error
+    expect { client.delete_request('/v1/users/a%20b/x.y', {}) }.not_to raise_error
   end
 end

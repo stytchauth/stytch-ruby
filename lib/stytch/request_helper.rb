@@ -55,11 +55,20 @@ module Stytch
     # IDs are interpolated into paths unescaped by the generated clients, so a value like
     # "../x" would reach a different endpoint. Reject traversal and delimiter characters.
     def validate_path!(path, query: true)
-      path_only = query ? path.split('?', 2).first : path
-      raise ArgumentError, "Invalid request path: #{path.inspect}" if path_only =~ /[?#\\]|%(2e|2f|5c|3f|23)/i
-      return unless path_only.split('/').any? { |segment| ['.', '..'].include?(segment) }
+      layer = query ? path.split('?', 2).first : path
+      5.times do
+        raise ArgumentError, "Invalid request path: #{path.inspect}" if unsafe_path_layer?(layer)
 
+        decoded = URI::DEFAULT_PARSER.unescape(layer)
+        return if decoded == layer
+
+        layer = decoded
+      end
       raise ArgumentError, "Invalid request path: #{path.inspect}"
+    end
+
+    def unsafe_path_layer?(layer)
+      layer =~ /[?#\\]|%(2e|2f|5c|3f|23)/i || layer.split('/').any? { |segment| ['.', '..'].include?(segment) }
     end
   end
 end
