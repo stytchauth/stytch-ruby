@@ -1,0 +1,31 @@
+# frozen_string_literal: true
+
+require 'spec_helper'
+
+RSpec.describe Stytch::RequestHelper do
+  let(:connection) { double('connection', get: double(body: {}), post: double(body: {}), put: double(body: {}), delete: double(body: {})) }
+  let(:client) do
+    Class.new do
+      include Stytch::RequestHelper
+      def initialize(conn) = @connection = conn
+    end.new(connection)
+  end
+
+  ['../x', '..', 'a/../b', '%2e%2e/x', 'a%2Fb', 'a?b=1', 'a#b', 'a\\b'].each do |bad|
+    it "rejects #{bad.inspect}" do
+      expect { client.delete_request("/v1/b2b/organizations/#{bad}", {}) }.to raise_error(ArgumentError)
+      expect { client.post_request("/v1/b2b/organizations/#{bad}/members", {}, {}) }.to raise_error(ArgumentError)
+    end
+  end
+
+  it 'rejects traversal in GET paths with query params' do
+    path = client.request_with_query_params('/v1/users/../x', { 'a' => 'b' })
+    expect { client.get_request(path, {}) }.to raise_error(ArgumentError)
+  end
+
+  it 'allows normal IDs and query strings' do
+    path = client.request_with_query_params('/v1/users/user-test-123', { 'a' => '../b' })
+    expect { client.get_request(path, {}) }.not_to raise_error
+    expect { client.delete_request('/v1/b2b/organizations/organization-test-1/members/member-test-2', {}) }.not_to raise_error
+  end
+end

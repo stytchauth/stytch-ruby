@@ -5,6 +5,7 @@ require 'uri'
 module Stytch
   module RequestHelper
     def get_request(path, headers)
+      validate_path!(path)
       @connection.get(
         path,
         nil,
@@ -13,6 +14,7 @@ module Stytch
     end
 
     def post_request(path, payload, headers)
+      validate_path!(path, query: false)
       @connection.post(
         path,
         payload,
@@ -21,6 +23,7 @@ module Stytch
     end
 
     def put_request(path, payload, headers)
+      validate_path!(path, query: false)
       @connection.put(
         path,
         payload,
@@ -29,6 +32,7 @@ module Stytch
     end
 
     def delete_request(path, headers)
+      validate_path!(path, query: false)
       @connection.delete(
         path,
         nil,
@@ -46,6 +50,16 @@ module Stytch
                    end
       end
       request
+    end
+
+    # IDs are interpolated into paths unescaped by the generated clients, so a value like
+    # "../x" would reach a different endpoint. Reject traversal and delimiter characters.
+    def validate_path!(path, query: true)
+      path_only = query ? path.split('?', 2).first : path
+      raise ArgumentError, "Invalid request path: #{path.inspect}" if path_only =~ /[?#\\]|%(2e|2f|5c|3f|23)/i
+      return unless path_only.split('/').any? { |segment| ['.', '..'].include?(segment) }
+
+      raise ArgumentError, "Invalid request path: #{path.inspect}"
     end
   end
 end
