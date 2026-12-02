@@ -1,13 +1,19 @@
 # frozen_string_literal: true
 
 require 'spec_helper'
+require 'faraday'
 
 RSpec.describe Stytch::RequestHelper do
-  let(:connection) { double('connection', get: double(body: {}), post: double(body: {}), put: double(body: {}), delete: double(body: {})) }
+  let(:response) { instance_double(Faraday::Response, body: {}) }
+  let(:connection) do
+    instance_double(Faraday::Connection, get: response, post: response, put: response, delete: response)
+  end
   let(:client) do
     Class.new do
       include Stytch::RequestHelper
-      def initialize(conn) = @connection = conn
+      def initialize(conn)
+        @connection = conn
+      end
     end.new(connection)
   end
 
