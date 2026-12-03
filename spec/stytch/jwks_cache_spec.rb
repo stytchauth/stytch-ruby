@@ -244,5 +244,38 @@ RSpec.describe Stytch::JWKSCache do
         )
       end.not_to raise_error
     end
+
+    context 'when the JWKS includes a key type that the SDK cannot use' do
+      let(:rsa_jwk) { JWT::JWK.new(OpenSSL::PKey::RSA.new(2048), 'rsa-key') }
+      let(:akp_jwk) { { 'kty' => 'AKP', 'alg' => 'ML-DSA-44', 'kid' => 'akp-key', 'pub' => 'AAAA' } }
+      let(:jwks) { [rsa_jwk.export.transform_keys(&:to_s), akp_jwk] }
+      let(:claims) { { 'sub' => 'user-test-123', 'exp' => Time.now.to_i + 3600 } }
+
+      def decode(token, cache)
+        JWT.decode(token, nil, true, { algorithms: ['RS256'], jwks: cache.loader })
+      end
+
+      it 'verifies an RS256 token with keys passed to the constructor' do
+        cache = described_class.new(mock_connection, project_id, jwks)
+        token = JWT.encode(claims, rsa_jwk.keypair, 'RS256', { kid: 'rsa-key' })
+
+        expect(decode(token, cache).first['sub']).to eq('user-test-123')
+      end
+
+      it 'verifies an RS256 token with keys fetched from the API' do
+        mock_connection.mock_responses["/v1/sessions/jwks/#{project_id}"] = { 'keys' => jwks }
+        cache = described_class.new(mock_connection, project_id)
+        token = JWT.encode(claims, rsa_jwk.keypair, 'RS256', { kid: 'rsa-key' })
+
+        expect(decode(token, cache).first['sub']).to eq('user-test-123')
+      end
+
+      it 'rejects a token whose kid matches only the unusable key' do
+        cache = described_class.new(mock_connection, project_id, jwks)
+        token = JWT.encode(claims, rsa_jwk.keypair, 'RS256', { kid: 'akp-key' })
+
+        expect { decode(token, cache) }.to raise_error(JWT::DecodeError, /Could not find public key for kid akp-key/)
+      end
+    end
   end
 end
