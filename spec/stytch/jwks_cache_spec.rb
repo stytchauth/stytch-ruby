@@ -2,7 +2,8 @@
 
 require 'jwt'
 require 'openssl'
-require 'ostruct'
+
+MockResponse = Struct.new(:body)
 
 # Mock connection class for testing
 class MockConnection
@@ -16,7 +17,7 @@ class MockConnection
 
   def get(path, _params = nil, _headers = nil)
     # Return a mock response object with a body method
-    OpenStruct.new(body: @mock_responses[path] || { 'keys' => [] })
+    MockResponse.new(@mock_responses[path] || { 'keys' => [] })
   end
 end
 
