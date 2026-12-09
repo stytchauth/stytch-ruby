@@ -20,7 +20,7 @@ module Stytch
       # If jwks are provided during initialization, use them directly
       return unless jwks
 
-      @cached_keys = { keys: jwks }
+      @cached_keys = { keys: usable_keys(jwks) }
       @cache_last_update = Time.now.to_i
     end
 
@@ -30,11 +30,7 @@ module Stytch
         @cached_keys = nil if options[:invalidate] && @cache_last_update < Time.now.to_i - CACHE_EXPIRY_SECONDS
         @cached_keys ||= begin
           @cache_last_update = Time.now.to_i
-          keys = []
-          get_jwks(project_id: @project_id)['keys'].each do |r|
-            keys << r
-          end
-          { keys: keys }
+          { keys: usable_keys(get_jwks(project_id: @project_id)['keys']) }
         end
       end
     end
@@ -48,6 +44,15 @@ module Stytch
                  end
 
       get_request(endpoint, {})
+    end
+
+    private
+
+    # Keeps only the RSA keys, which are the only keys that the SDK verifies with.
+    # Some versions of the jwt gem raise an error for the whole set when it has a
+    # key type that they do not support, so other key types are dropped here.
+    def usable_keys(keys)
+      keys.select { |key| (key['kty'] || key[:kty]) == 'RSA' }
     end
   end
 end
