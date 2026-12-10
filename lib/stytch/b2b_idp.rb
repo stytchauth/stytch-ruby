@@ -109,8 +109,8 @@ module StytchB2B
       scope = jwt_response['scope']
 
       if authorization_check
-        @policy_cache.perform_authorization_check(
-          subject_roles: scope.split,
+        @policy_cache.perform_b2b_scope_authorization_check(
+          token_scopes: scope.split,
           authorization_check: authorization_check,
           subject_org_id: organization_id
         )
@@ -190,7 +190,9 @@ module StytchB2B
             algorithms: ['RS256'],
             jwks: @jwks_cache.loader,
             iss: ["stytch.com/#{@project_id}", @connection.url_prefix.to_s.chomp('/')],
-            aud: @project_id
+            verify_iss: true,
+            aud: @project_id,
+            verify_aud: true
           }
         )[0]
 
@@ -201,8 +203,8 @@ module StytchB2B
         scope = generic_claims[scope_claim]
 
         if authorization_check
-          @policy_cache.perform_authorization_check(
-            subject_roles: scope.split,
+          @policy_cache.perform_b2b_scope_authorization_check(
+            token_scopes: scope.split,
             authorization_check: authorization_check,
             subject_org_id: organization_id
           )

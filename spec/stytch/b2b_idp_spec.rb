@@ -139,14 +139,14 @@ RSpec.describe StytchB2B::IDP do
       let(:authorization_check) { { 'action' => 'read', 'resource_id' => 'users' } }
 
       it 'performs authorization check' do
-        allow(policy_cache).to receive(:perform_authorization_check).and_return(nil)
+        allow(policy_cache).to receive(:perform_b2b_scope_authorization_check).and_return(nil)
         idp.introspect_token_network(
           token: token,
           client_id: client_id,
           authorization_check: authorization_check
         )
-        expect(policy_cache).to have_received(:perform_authorization_check).with(
-          subject_roles: %w[read write],
+        expect(policy_cache).to have_received(:perform_b2b_scope_authorization_check).with(
+          token_scopes: %w[read write],
           authorization_check: authorization_check,
           subject_org_id: 'org-123'
         )
@@ -255,17 +255,77 @@ RSpec.describe StytchB2B::IDP do
       let(:authorization_check) { { 'action' => 'read', 'resource_id' => 'users' } }
 
       it 'performs authorization check' do
-        allow(policy_cache).to receive(:perform_authorization_check).and_return(nil)
+        allow(policy_cache).to receive(:perform_b2b_scope_authorization_check).and_return(nil)
         idp.introspect_access_token_local(
           access_token: access_token,
           authorization_check: authorization_check
         )
-        expect(policy_cache).to have_received(:perform_authorization_check).with(
-          subject_roles: %w[read write],
+        expect(policy_cache).to have_received(:perform_b2b_scope_authorization_check).with(
+          token_scopes: %w[read write],
           authorization_check: authorization_check,
           subject_org_id: 'org-123'
         )
       end
+    end
+  end
+
+  describe '#introspect_access_token_local claim verification' do
+    let(:jwk) { JWT::JWK.new(OpenSSL::PKey::RSA.new(2048), 'jwk-test-1') }
+    let(:now) { Time.now.to_i }
+    let(:claims) do
+      {
+        'sub' => 'member-test-123',
+        'scope' => 'openid',
+        'aud' => [project_id],
+        'iss' => "stytch.com/#{project_id}",
+        'iat' => now,
+        'nbf' => now,
+        'exp' => now + 300,
+        'https://stytch.com/organization' => { 'organization_id' => 'org-123' }
+      }
+    end
+
+    before do
+      allow(jwks_cache).to receive(:loader).and_return(->(_options) { { 'keys' => [jwk.export] } })
+    end
+
+    def sign(payload)
+      JWT.encode(payload, jwk.keypair, 'RS256', { kid: jwk.kid })
+    end
+
+    it 'accepts a token with the project audience and issuer' do
+      result = idp.introspect_access_token_local(access_token: sign(claims))
+      expect(result['subject']).to eq('member-test-123')
+    end
+
+    it 'accepts a token issued by the custom domain' do
+      result = idp.introspect_access_token_local(access_token: sign(claims.merge('iss' => 'https://test.stytch.com')))
+      expect(result['subject']).to eq('member-test-123')
+    end
+
+    it 'rejects an OIDC ID token whose audience is a client_id' do
+      id_token = sign(claims.except('scope').merge('aud' => ['connected-app-test-123']))
+      expect do
+        idp.introspect_access_token_local(access_token: id_token)
+      end.to raise_error(Stytch::JWTInvalidAudienceError)
+    end
+
+    it 'rejects a token with no audience' do
+      expect do
+        idp.introspect_access_token_local(access_token: sign(claims.except('aud')))
+      end.to raise_error(Stytch::JWTInvalidAudienceError)
+    end
+
+    it 'rejects a token with a different issuer' do
+      expect do
+        idp.introspect_access_token_local(access_token: sign(claims.merge('iss' => 'stytch.com/project-test-other')))
+      end.to raise_error(Stytch::JWTInvalidIssuerError)
+    end
+
+    it 'rejects a token with no issuer' do
+      expect do
+        idp.introspect_access_token_local(access_token: sign(claims.except('iss')))
+      end.to raise_error(Stytch::JWTInvalidIssuerError)
     end
   end
 end

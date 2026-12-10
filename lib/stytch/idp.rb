@@ -179,7 +179,9 @@ module Stytch
             algorithms: ['RS256'],
             jwks: @jwks_cache.loader,
             iss: ["stytch.com/#{@project_id}", @connection.url_prefix.to_s.chomp('/')],
-            aud: @project_id
+            verify_iss: true,
+            aud: @project_id,
+            verify_aud: true
           }
         )[0]
 
