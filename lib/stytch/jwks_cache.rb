@@ -38,9 +38,9 @@ module Stytch
     # Fetches JWKS from the Stytch API using the appropriate endpoint
     def get_jwks(project_id:)
       endpoint = if @is_b2b_client
-                   "/v1/b2b/sessions/jwks/#{project_id}"
+                   "/v1/b2b/sessions/jwks/#{encode_path_param(project_id)}"
                  else
-                   "/v1/sessions/jwks/#{project_id}"
+                   "/v1/sessions/jwks/#{encode_path_param(project_id)}"
                  end
 
       get_request(endpoint, {})

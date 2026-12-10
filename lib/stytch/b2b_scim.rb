@@ -226,7 +226,7 @@ module StytchB2B
         request[:identity_provider] = identity_provider unless identity_provider.nil?
         request[:scim_group_implicit_role_assignments] = scim_group_implicit_role_assignments unless scim_group_implicit_role_assignments.nil?
 
-        put_request("/v1/b2b/scim/#{organization_id}/connection/#{connection_id}", request, headers)
+        put_request("/v1/b2b/scim/#{encode_path_param(organization_id)}/connection/#{encode_path_param(connection_id)}", request, headers)
       end
 
       # Deletes a SCIM Connection.
@@ -260,7 +260,7 @@ module StytchB2B
       )
         headers = {}
         headers = headers.merge(method_options.to_headers) unless method_options.nil?
-        delete_request("/v1/b2b/scim/#{organization_id}/connection/#{connection_id}", headers)
+        delete_request("/v1/b2b/scim/#{encode_path_param(organization_id)}/connection/#{encode_path_param(connection_id)}", headers)
       end
 
       # Start a SCIM token rotation.
@@ -296,7 +296,7 @@ module StytchB2B
         headers = headers.merge(method_options.to_headers) unless method_options.nil?
         request = {}
 
-        post_request("/v1/b2b/scim/#{organization_id}/connection/#{connection_id}/rotate/start", request, headers)
+        post_request("/v1/b2b/scim/#{encode_path_param(organization_id)}/connection/#{encode_path_param(connection_id)}/rotate/start", request, headers)
       end
 
       # Completes a SCIM token rotation. This will complete the current token rotation process and update the active token to be the new token supplied in the [start SCIM token rotation](https://stytch.com/docs/b2b/api/scim-rotate-token-start) response.
@@ -332,7 +332,7 @@ module StytchB2B
         headers = headers.merge(method_options.to_headers) unless method_options.nil?
         request = {}
 
-        post_request("/v1/b2b/scim/#{organization_id}/connection/#{connection_id}/rotate/complete", request, headers)
+        post_request("/v1/b2b/scim/#{encode_path_param(organization_id)}/connection/#{encode_path_param(connection_id)}/rotate/complete", request, headers)
       end
 
       # Cancel a SCIM token rotation. This will cancel the current token rotation process, keeping the original token active.
@@ -368,7 +368,7 @@ module StytchB2B
         headers = headers.merge(method_options.to_headers) unless method_options.nil?
         request = {}
 
-        post_request("/v1/b2b/scim/#{organization_id}/connection/#{connection_id}/rotate/cancel", request, headers)
+        post_request("/v1/b2b/scim/#{encode_path_param(organization_id)}/connection/#{encode_path_param(connection_id)}/rotate/cancel", request, headers)
       end
 
       # Gets a paginated list of all SCIM Groups associated with a given Connection.
@@ -414,7 +414,7 @@ module StytchB2B
           cursor: cursor,
           limit: limit
         }
-        request = request_with_query_params("/v1/b2b/scim/#{organization_id}/connection/#{connection_id}", query_params)
+        request = request_with_query_params("/v1/b2b/scim/#{encode_path_param(organization_id)}/connection/#{encode_path_param(connection_id)}", query_params)
         get_request(request, headers)
       end
 
@@ -457,7 +457,7 @@ module StytchB2B
         request[:display_name] = display_name unless display_name.nil?
         request[:identity_provider] = identity_provider unless identity_provider.nil?
 
-        post_request("/v1/b2b/scim/#{organization_id}/connection", request, headers)
+        post_request("/v1/b2b/scim/#{encode_path_param(organization_id)}/connection", request, headers)
       end
 
       # Get SCIM Connection.
@@ -488,7 +488,7 @@ module StytchB2B
         headers = {}
         headers = headers.merge(method_options.to_headers) unless method_options.nil?
         query_params = {}
-        request = request_with_query_params("/v1/b2b/scim/#{organization_id}/connection", query_params)
+        request = request_with_query_params("/v1/b2b/scim/#{encode_path_param(organization_id)}/connection", query_params)
         get_request(request, headers)
       end
     end
