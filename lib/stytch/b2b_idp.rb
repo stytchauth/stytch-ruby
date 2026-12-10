@@ -98,8 +98,7 @@ module StytchB2B
       }
       data['client_secret'] = client_secret unless client_secret.nil?
 
-      url = @connection.url_prefix + '/v1/oauth2/introspect'
-      jwt_response = post_request(url, data, headers)
+      jwt_response = post_request('/v1/oauth2/introspect', data, headers)
 
       return nil unless jwt_response['active']
 
@@ -267,7 +266,7 @@ module StytchB2B
     def get_jwks(project_id:)
       headers = {}
       query_params = {}
-      request = request_with_query_params("/v1/b2b/sessions/jwks/#{project_id}", query_params)
+      request = request_with_query_params("/v1/b2b/sessions/jwks/#{encode_path_param(project_id)}", query_params)
       get_request(request, headers)
     end
 

@@ -338,7 +338,7 @@ module StytchB2B
     )
       headers = {}
       query_params = {}
-      request = request_with_query_params("/v1/b2b/organizations/#{organization_id}", query_params)
+      request = request_with_query_params("/v1/b2b/organizations/#{encode_path_param(organization_id)}", query_params)
       get_request(request, headers)
     end
 
@@ -593,7 +593,7 @@ module StytchB2B
       request[:third_party_connected_apps_allowed_type] = third_party_connected_apps_allowed_type unless third_party_connected_apps_allowed_type.nil?
       request[:allowed_third_party_connected_apps] = allowed_third_party_connected_apps unless allowed_third_party_connected_apps.nil?
 
-      put_request("/v1/b2b/organizations/#{organization_id}", request, headers)
+      put_request("/v1/b2b/organizations/#{encode_path_param(organization_id)}", request, headers)
     end
 
     # Deletes an Organization specified by `organization_id`. All Members of the Organization will also be deleted.
@@ -623,7 +623,7 @@ module StytchB2B
     )
       headers = {}
       headers = headers.merge(method_options.to_headers) unless method_options.nil?
-      delete_request("/v1/b2b/organizations/#{organization_id}", headers)
+      delete_request("/v1/b2b/organizations/#{encode_path_param(organization_id)}", headers)
     end
 
     #
@@ -675,7 +675,7 @@ module StytchB2B
     )
       headers = {}
       query_params = {}
-      request = request_with_query_params("/v1/b2b/organizations/#{organization_id}/metrics", query_params)
+      request = request_with_query_params("/v1/b2b/organizations/#{encode_path_param(organization_id)}/metrics", query_params)
       get_request(request, headers)
     end
 
@@ -711,7 +711,7 @@ module StytchB2B
       headers = {}
       headers = headers.merge(method_options.to_headers) unless method_options.nil?
       query_params = {}
-      request = request_with_query_params("/v1/b2b/organizations/#{organization_id}/connected_apps", query_params)
+      request = request_with_query_params("/v1/b2b/organizations/#{encode_path_param(organization_id)}/connected_apps", query_params)
       get_request(request, headers)
     end
 
@@ -761,7 +761,7 @@ module StytchB2B
       headers = {}
       headers = headers.merge(method_options.to_headers) unless method_options.nil?
       query_params = {}
-      request = request_with_query_params("/v1/b2b/organizations/#{organization_id}/connected_apps/#{connected_app_id}", query_params)
+      request = request_with_query_params("/v1/b2b/organizations/#{encode_path_param(organization_id)}/connected_apps/#{encode_path_param(connected_app_id)}", query_params)
       get_request(request, headers)
     end
 
@@ -771,7 +771,7 @@ module StytchB2B
     )
       headers = {}
       headers = headers.merge(method_options.to_headers) unless method_options.nil?
-      delete_request("/v1/b2b/organizations/#{organization_id}/external_id", headers)
+      delete_request("/v1/b2b/organizations/#{encode_path_param(organization_id)}/external_id", headers)
     end
 
     class Members
@@ -1143,7 +1143,7 @@ module StytchB2B
         request[:external_id] = external_id unless external_id.nil?
         request[:unlink_email] = unlink_email unless unlink_email.nil?
 
-        put_request("/v1/b2b/organizations/#{organization_id}/members/#{member_id}", request, headers)
+        put_request("/v1/b2b/organizations/#{encode_path_param(organization_id)}/members/#{encode_path_param(member_id)}", request, headers)
       end
 
       # Deletes a Member specified by `organization_id` and `member_id`.
@@ -1177,7 +1177,7 @@ module StytchB2B
       )
         headers = {}
         headers = headers.merge(method_options.to_headers) unless method_options.nil?
-        delete_request("/v1/b2b/organizations/#{organization_id}/members/#{member_id}", headers)
+        delete_request("/v1/b2b/organizations/#{encode_path_param(organization_id)}/members/#{encode_path_param(member_id)}", headers)
       end
 
       # Reactivates a deleted Member's status and its associated email status (if applicable) to active, specified by `organization_id` and `member_id`. This endpoint will only work for Members with at least one verified email where their `email_address_verified` is `true`.
@@ -1221,7 +1221,7 @@ module StytchB2B
         headers = headers.merge(method_options.to_headers) unless method_options.nil?
         request = {}
 
-        put_request("/v1/b2b/organizations/#{organization_id}/members/#{member_id}/reactivate", request, headers)
+        put_request("/v1/b2b/organizations/#{encode_path_param(organization_id)}/members/#{encode_path_param(member_id)}/reactivate", request, headers)
       end
 
       # Delete a Member's MFA phone number.
@@ -1267,7 +1267,7 @@ module StytchB2B
       )
         headers = {}
         headers = headers.merge(method_options.to_headers) unless method_options.nil?
-        delete_request("/v1/b2b/organizations/#{organization_id}/members/mfa_phone_numbers/#{member_id}", headers)
+        delete_request("/v1/b2b/organizations/#{encode_path_param(organization_id)}/members/mfa_phone_numbers/#{encode_path_param(member_id)}", headers)
       end
 
       # Delete a Member's MFA TOTP registration.
@@ -1311,7 +1311,7 @@ module StytchB2B
       )
         headers = {}
         headers = headers.merge(method_options.to_headers) unless method_options.nil?
-        delete_request("/v1/b2b/organizations/#{organization_id}/members/#{member_id}/totp", headers)
+        delete_request("/v1/b2b/organizations/#{encode_path_param(organization_id)}/members/#{encode_path_param(member_id)}/totp", headers)
       end
 
       #
@@ -1413,7 +1413,7 @@ module StytchB2B
       )
         headers = {}
         headers = headers.merge(method_options.to_headers) unless method_options.nil?
-        delete_request("/v1/b2b/organizations/#{organization_id}/members/passwords/#{member_password_id}", headers)
+        delete_request("/v1/b2b/organizations/#{encode_path_param(organization_id)}/members/passwords/#{encode_path_param(member_password_id)}", headers)
       end
 
       # Get a Member by `member_id`. This endpoint does not require an `organization_id`, enabling you to get members across organizations. This is a dangerous operation. Incorrect use may open you up to indirect object reference (IDOR) attacks. We recommend using the [Get Member](https://stytch.com/docs/b2b/api/get-member) API instead.
@@ -1451,7 +1451,7 @@ module StytchB2B
         query_params = {
           include_deleted: include_deleted
         }
-        request = request_with_query_params("/v1/b2b/organizations/members/dangerously_get/#{member_id}", query_params)
+        request = request_with_query_params("/v1/b2b/organizations/members/dangerously_get/#{encode_path_param(member_id)}", query_params)
         get_request(request, headers)
       end
 
@@ -1490,7 +1490,7 @@ module StytchB2B
         query_params = {
           include_refresh_token: include_refresh_token
         }
-        request = request_with_query_params("/v1/b2b/organizations/#{organization_id}/members/#{member_id}/oidc_providers", query_params)
+        request = request_with_query_params("/v1/b2b/organizations/#{encode_path_param(organization_id)}/members/#{encode_path_param(member_id)}/oidc_providers", query_params)
         get_request(request, headers)
       end
 
@@ -1558,7 +1558,7 @@ module StytchB2B
         request[:email_id] = email_id unless email_id.nil?
         request[:email_address] = email_address unless email_address.nil?
 
-        post_request("/v1/b2b/organizations/#{organization_id}/members/#{member_id}/unlink_retired_email", request, headers)
+        post_request("/v1/b2b/organizations/#{encode_path_param(organization_id)}/members/#{encode_path_param(member_id)}/unlink_retired_email", request, headers)
       end
 
       # Starts a self-serve email update for a Member specified by their `organization_id` and `member_id`.
@@ -1646,7 +1646,7 @@ module StytchB2B
         request[:login_template_id] = login_template_id unless login_template_id.nil?
         request[:delivery_method] = delivery_method unless delivery_method.nil?
 
-        post_request("/v1/b2b/organizations/#{organization_id}/members/#{member_id}/start_email_update", request, headers)
+        post_request("/v1/b2b/organizations/#{encode_path_param(organization_id)}/members/#{encode_path_param(member_id)}/start_email_update", request, headers)
       end
 
       # Member Get Connected Apps retrieves a list of Connected Apps with which the Member has successfully completed an
@@ -1685,7 +1685,7 @@ module StytchB2B
         headers = {}
         headers = headers.merge(method_options.to_headers) unless method_options.nil?
         query_params = {}
-        request = request_with_query_params("/v1/b2b/organizations/#{organization_id}/members/#{member_id}/connected_apps", query_params)
+        request = request_with_query_params("/v1/b2b/organizations/#{encode_path_param(organization_id)}/members/#{encode_path_param(member_id)}/connected_apps", query_params)
         get_request(request, headers)
       end
 
@@ -1696,7 +1696,7 @@ module StytchB2B
       )
         headers = {}
         headers = headers.merge(method_options.to_headers) unless method_options.nil?
-        delete_request("/v1/b2b/organizations/#{organization_id}/members/#{member_id}/external_id", headers)
+        delete_request("/v1/b2b/organizations/#{encode_path_param(organization_id)}/members/#{encode_path_param(member_id)}/external_id", headers)
       end
 
       # Creates a Member. An `organization_id` and `email_address` are required.
@@ -1788,7 +1788,7 @@ module StytchB2B
         request[:roles] = roles unless roles.nil?
         request[:external_id] = external_id unless external_id.nil?
 
-        post_request("/v1/b2b/organizations/#{organization_id}/members", request, headers)
+        post_request("/v1/b2b/organizations/#{encode_path_param(organization_id)}/members", request, headers)
       end
 
       # Get a Member by `member_id` or `email_address`.
@@ -1831,7 +1831,7 @@ module StytchB2B
           member_id: member_id,
           email_address: email_address
         }
-        request = request_with_query_params("/v1/b2b/organizations/#{organization_id}/member", query_params)
+        request = request_with_query_params("/v1/b2b/organizations/#{encode_path_param(organization_id)}/member", query_params)
         get_request(request, headers)
       end
 
@@ -1901,7 +1901,7 @@ module StytchB2B
           query_params = {
             include_refresh_token: include_refresh_token
           }
-          request = request_with_query_params("/v1/b2b/organizations/#{organization_id}/members/#{member_id}/oauth_providers/google", query_params)
+          request = request_with_query_params("/v1/b2b/organizations/#{encode_path_param(organization_id)}/members/#{encode_path_param(member_id)}/oauth_providers/google", query_params)
           get_request(request, headers)
         end
 
@@ -1958,7 +1958,7 @@ module StytchB2B
           query_params = {
             include_refresh_token: include_refresh_token
           }
-          request = request_with_query_params("/v1/b2b/organizations/#{organization_id}/members/#{member_id}/oauth_providers/microsoft", query_params)
+          request = request_with_query_params("/v1/b2b/organizations/#{encode_path_param(organization_id)}/members/#{encode_path_param(member_id)}/oauth_providers/microsoft", query_params)
           get_request(request, headers)
         end
 
@@ -1993,7 +1993,7 @@ module StytchB2B
         )
           headers = {}
           query_params = {}
-          request = request_with_query_params("/v1/b2b/organizations/#{organization_id}/members/#{member_id}/oauth_providers/slack", query_params)
+          request = request_with_query_params("/v1/b2b/organizations/#{encode_path_param(organization_id)}/members/#{encode_path_param(member_id)}/oauth_providers/slack", query_params)
           get_request(request, headers)
         end
 
@@ -2035,7 +2035,7 @@ module StytchB2B
           query_params = {
             include_refresh_token: include_refresh_token
           }
-          request = request_with_query_params("/v1/b2b/organizations/#{organization_id}/members/#{member_id}/oauth_providers/hubspot", query_params)
+          request = request_with_query_params("/v1/b2b/organizations/#{encode_path_param(organization_id)}/members/#{encode_path_param(member_id)}/oauth_providers/hubspot", query_params)
           get_request(request, headers)
         end
 
@@ -2077,7 +2077,7 @@ module StytchB2B
           query_params = {
             include_refresh_token: include_refresh_token
           }
-          request = request_with_query_params("/v1/b2b/organizations/#{organization_id}/members/#{member_id}/oauth_providers/github", query_params)
+          request = request_with_query_params("/v1/b2b/organizations/#{encode_path_param(organization_id)}/members/#{encode_path_param(member_id)}/oauth_providers/github", query_params)
           get_request(request, headers)
         end
       end
@@ -2144,7 +2144,7 @@ module StytchB2B
           headers = headers.merge(method_options.to_headers) unless method_options.nil?
           request = {}
 
-          post_request("/v1/b2b/organizations/#{organization_id}/members/#{member_id}/connected_apps/#{connected_app_id}/revoke", request, headers)
+          post_request("/v1/b2b/organizations/#{encode_path_param(organization_id)}/members/#{encode_path_param(member_id)}/connected_apps/#{encode_path_param(connected_app_id)}/revoke", request, headers)
         end
       end
     end
