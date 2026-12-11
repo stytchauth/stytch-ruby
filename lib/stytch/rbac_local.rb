@@ -132,6 +132,20 @@ module Stytch
       # If we get here, we didn't find a matching permission
       raise Stytch::PermissionError, authorization_check
     end
+
+    # Performs a scope-based authorization check for a B2B token. Raises a TenancyError if
+    # subject_org_id does not match the organization_id in authorization_check, then behaves
+    # like perform_scope_authorization_check.
+    # authorization_check is an object with keys 'action', 'resource_id', and 'organization_id'
+    def perform_b2b_scope_authorization_check(
+      token_scopes:,
+      subject_org_id:,
+      authorization_check:
+    )
+      raise Stytch::TenancyError.new(subject_org_id, authorization_check['organization_id']) if subject_org_id != authorization_check['organization_id']
+
+      perform_scope_authorization_check(token_scopes: token_scopes, authorization_check: authorization_check)
+    end
   end
 
   class CachedOrgPolicy

@@ -350,4 +350,56 @@ RSpec.describe Stytch::PolicyCache do
       end.not_to raise_error
     end
   end
+
+  describe '#perform_b2b_scope_authorization_check' do
+    let(:sample_policy) do
+      {
+        'roles' => [
+          {
+            'role_id' => 'stytch_admin',
+            'permissions' => [{ 'actions' => ['*'], 'resource_id' => 'documents' }]
+          }
+        ],
+        'scopes' => [
+          {
+            'scope' => 'read:documents',
+            'permissions' => [{ 'actions' => ['read'], 'resource_id' => 'documents' }]
+          }
+        ]
+      }
+    end
+    let(:authorization_check) do
+      { 'action' => 'read', 'resource_id' => 'documents', 'organization_id' => 'org-123' }
+    end
+
+    it 'succeeds when a token scope grants the permission' do
+      expect do
+        policy_cache.perform_b2b_scope_authorization_check(
+          token_scopes: ['read:documents'],
+          subject_org_id: 'org-123',
+          authorization_check: authorization_check
+        )
+      end.not_to raise_error
+    end
+
+    it 'does not treat a scope that matches a role_id as that role' do
+      expect do
+        policy_cache.perform_b2b_scope_authorization_check(
+          token_scopes: ['stytch_admin'],
+          subject_org_id: 'org-123',
+          authorization_check: authorization_check
+        )
+      end.to raise_error(Stytch::PermissionError)
+    end
+
+    it 'raises TenancyError when subject_org_id does not match' do
+      expect do
+        policy_cache.perform_b2b_scope_authorization_check(
+          token_scopes: ['read:documents'],
+          subject_org_id: 'org-456',
+          authorization_check: authorization_check
+        )
+      end.to raise_error(Stytch::TenancyError)
+    end
+  end
 end
