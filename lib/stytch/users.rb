@@ -179,7 +179,7 @@ module Stytch
     )
       headers = {}
       query_params = {}
-      request = request_with_query_params("/v1/users/#{user_id}", query_params)
+      request = request_with_query_params("/v1/users/#{encode_path_param(user_id)}", query_params)
       get_request(request, headers)
     end
 
@@ -304,7 +304,7 @@ module Stytch
       request[:external_id] = external_id unless external_id.nil?
       request[:roles] = roles unless roles.nil?
 
-      put_request("/v1/users/#{user_id}", request, headers)
+      put_request("/v1/users/#{encode_path_param(user_id)}", request, headers)
     end
 
     # Exchange a user's email address or phone number for another.
@@ -350,7 +350,7 @@ module Stytch
       request[:email_address] = email_address unless email_address.nil?
       request[:phone_number] = phone_number unless phone_number.nil?
 
-      put_request("/v1/users/#{user_id}/exchange_primary_factor", request, headers)
+      put_request("/v1/users/#{encode_path_param(user_id)}/exchange_primary_factor", request, headers)
     end
 
     # Delete a User from Stytch.
@@ -375,7 +375,7 @@ module Stytch
       user_id:
     )
       headers = {}
-      delete_request("/v1/users/#{user_id}", headers)
+      delete_request("/v1/users/#{encode_path_param(user_id)}", headers)
     end
 
     # Delete an email from a User.
@@ -403,7 +403,7 @@ module Stytch
       email_id:
     )
       headers = {}
-      delete_request("/v1/users/emails/#{email_id}", headers)
+      delete_request("/v1/users/emails/#{encode_path_param(email_id)}", headers)
     end
 
     # Delete a phone number from a User.
@@ -431,7 +431,7 @@ module Stytch
       phone_id:
     )
       headers = {}
-      delete_request("/v1/users/phone_numbers/#{phone_id}", headers)
+      delete_request("/v1/users/phone_numbers/#{encode_path_param(phone_id)}", headers)
     end
 
     # Delete a WebAuthn registration from a User.
@@ -459,7 +459,7 @@ module Stytch
       webauthn_registration_id:
     )
       headers = {}
-      delete_request("/v1/users/webauthn_registrations/#{webauthn_registration_id}", headers)
+      delete_request("/v1/users/webauthn_registrations/#{encode_path_param(webauthn_registration_id)}", headers)
     end
 
     # Delete a biometric registration from a User.
@@ -487,7 +487,7 @@ module Stytch
       biometric_registration_id:
     )
       headers = {}
-      delete_request("/v1/users/biometric_registrations/#{biometric_registration_id}", headers)
+      delete_request("/v1/users/biometric_registrations/#{encode_path_param(biometric_registration_id)}", headers)
     end
 
     # Delete a TOTP from a User.
@@ -515,7 +515,7 @@ module Stytch
       totp_id:
     )
       headers = {}
-      delete_request("/v1/users/totps/#{totp_id}", headers)
+      delete_request("/v1/users/totps/#{encode_path_param(totp_id)}", headers)
     end
 
     # Delete a crypto wallet from a User.
@@ -543,7 +543,7 @@ module Stytch
       crypto_wallet_id:
     )
       headers = {}
-      delete_request("/v1/users/crypto_wallets/#{crypto_wallet_id}", headers)
+      delete_request("/v1/users/crypto_wallets/#{encode_path_param(crypto_wallet_id)}", headers)
     end
 
     # Delete a password from a User.
@@ -571,7 +571,7 @@ module Stytch
       password_id:
     )
       headers = {}
-      delete_request("/v1/users/passwords/#{password_id}", headers)
+      delete_request("/v1/users/passwords/#{encode_path_param(password_id)}", headers)
     end
 
     # Delete an OAuth registration from a User.
@@ -599,14 +599,14 @@ module Stytch
       oauth_user_registration_id:
     )
       headers = {}
-      delete_request("/v1/users/oauth/#{oauth_user_registration_id}", headers)
+      delete_request("/v1/users/oauth/#{encode_path_param(oauth_user_registration_id)}", headers)
     end
 
     def delete_external_id(
       user_id:
     )
       headers = {}
-      delete_request("/v1/users/#{user_id}/external_id", headers)
+      delete_request("/v1/users/#{encode_path_param(user_id)}/external_id", headers)
     end
 
     # User Get Connected Apps retrieves a list of Connected Apps with which the User has successfully completed an
@@ -635,7 +635,7 @@ module Stytch
     )
       headers = {}
       query_params = {}
-      request = request_with_query_params("/v1/users/#{user_id}/connected_apps", query_params)
+      request = request_with_query_params("/v1/users/#{encode_path_param(user_id)}/connected_apps", query_params)
       get_request(request, headers)
     end
 
@@ -666,7 +666,7 @@ module Stytch
       headers = {}
       request = {}
 
-      post_request("/v1/users/#{user_id}/connected_apps/#{connected_app_id}/revoke", request, headers)
+      post_request("/v1/users/#{encode_path_param(user_id)}/connected_apps/#{encode_path_param(connected_app_id)}/revoke", request, headers)
     end
   end
 end

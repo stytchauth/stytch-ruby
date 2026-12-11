@@ -29,7 +29,7 @@ module Stytch
     )
       headers = {}
       query_params = {}
-      path = @is_b2b_client ? "/v1/b2b/sessions/jwks/#{project_id}" : "/v1/sessions/jwks/#{project_id}"
+      path = @is_b2b_client ? "/v1/b2b/sessions/jwks/#{encode_path_param(project_id)}" : "/v1/sessions/jwks/#{encode_path_param(project_id)}"
       request = request_with_query_params(path, query_params)
       get_request(request, headers)
     end
@@ -239,7 +239,7 @@ module Stytch
       )
         headers = {}
         query_params = {}
-        request = request_with_query_params("/v1/m2m/clients/#{client_id}", query_params)
+        request = request_with_query_params("/v1/m2m/clients/#{encode_path_param(client_id)}", query_params)
         get_request(request, headers)
       end
 
@@ -341,7 +341,7 @@ module Stytch
         request[:scopes] = scopes unless scopes.nil?
         request[:trusted_metadata] = trusted_metadata unless trusted_metadata.nil?
 
-        put_request("/v1/m2m/clients/#{client_id}", request, headers)
+        put_request("/v1/m2m/clients/#{encode_path_param(client_id)}", request, headers)
       end
 
       # Deletes the M2M Client.
@@ -369,7 +369,7 @@ module Stytch
         client_id:
       )
         headers = {}
-        delete_request("/v1/m2m/clients/#{client_id}", headers)
+        delete_request("/v1/m2m/clients/#{encode_path_param(client_id)}", headers)
       end
 
       # Creates a new M2M Client. On initial client creation, you may pass in a custom `client_id` or `client_secret` to import an existing M2M client. If you do not pass in a custom `client_id` or `client_secret`, one will be generated automatically. The `client_id` must be unique among all clients in your project.
@@ -461,7 +461,7 @@ module Stytch
           headers = {}
           request = {}
 
-          post_request("/v1/m2m/clients/#{client_id}/secrets/rotate/start", request, headers)
+          post_request("/v1/m2m/clients/#{encode_path_param(client_id)}/secrets/rotate/start", request, headers)
         end
 
         # Cancel the rotation of an M2M client secret started with the [Start Secret Rotation Endpoint](https://stytch.com/docs/b2b/api/m2m-rotate-secret-start) [Start Secret Rotation Endpoint](https://stytch.com/docs/api/m2m-rotate-secret-start).
@@ -489,7 +489,7 @@ module Stytch
           headers = {}
           request = {}
 
-          post_request("/v1/m2m/clients/#{client_id}/secrets/rotate/cancel", request, headers)
+          post_request("/v1/m2m/clients/#{encode_path_param(client_id)}/secrets/rotate/cancel", request, headers)
         end
 
         # Complete the rotation of an M2M client secret started with the [Start Secret Rotation Endpoint](https://stytch.com/docs/b2b/api/m2m-rotate-secret-start) [Start Secret Rotation Endpoint](https://stytch.com/docs/api/m2m-rotate-secret-start).
@@ -517,7 +517,7 @@ module Stytch
           headers = {}
           request = {}
 
-          post_request("/v1/m2m/clients/#{client_id}/secrets/rotate", request, headers)
+          post_request("/v1/m2m/clients/#{encode_path_param(client_id)}/secrets/rotate", request, headers)
         end
       end
     end

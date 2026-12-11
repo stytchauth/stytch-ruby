@@ -52,7 +52,7 @@ module Stytch
       )
         headers = {}
         query_params = {}
-        request = request_with_query_params("/v1/connected_apps/clients/#{client_id}", query_params)
+        request = request_with_query_params("/v1/connected_apps/clients/#{encode_path_param(client_id)}", query_params)
         get_request(request, headers)
       end
 
@@ -135,7 +135,7 @@ module Stytch
         request[:bypass_consent_for_offline_access] = bypass_consent_for_offline_access unless bypass_consent_for_offline_access.nil?
         request[:id_token_template_content] = id_token_template_content unless id_token_template_content.nil?
 
-        put_request("/v1/connected_apps/clients/#{client_id}", request, headers)
+        put_request("/v1/connected_apps/clients/#{encode_path_param(client_id)}", request, headers)
       end
 
       # Deletes a Connected App.
@@ -160,7 +160,7 @@ module Stytch
         client_id:
       )
         headers = {}
-        delete_request("/v1/connected_apps/clients/#{client_id}", headers)
+        delete_request("/v1/connected_apps/clients/#{encode_path_param(client_id)}", headers)
       end
 
       # Search for Connected Apps. Supports cursor-based pagination. Specific filters coming soon.
@@ -319,7 +319,7 @@ module Stytch
           headers = {}
           request = {}
 
-          post_request("/v1/connected_apps/clients/#{client_id}/secrets/rotate/start", request, headers)
+          post_request("/v1/connected_apps/clients/#{encode_path_param(client_id)}/secrets/rotate/start", request, headers)
         end
 
         # Cancel the rotation of a Connected App client secret started with the Start Secret Rotation Endpoint. After this endpoint is called, the client's `next_client_secret` is discarded and only the original `client_secret` will be valid.
@@ -346,7 +346,7 @@ module Stytch
           headers = {}
           request = {}
 
-          post_request("/v1/connected_apps/clients/#{client_id}/secrets/rotate/cancel", request, headers)
+          post_request("/v1/connected_apps/clients/#{encode_path_param(client_id)}/secrets/rotate/cancel", request, headers)
         end
 
         # Complete the rotation of a Connected App client secret started with the Rotate Secret Start Endpoint.
@@ -374,7 +374,7 @@ module Stytch
           headers = {}
           request = {}
 
-          post_request("/v1/connected_apps/clients/#{client_id}/secrets/rotate", request, headers)
+          post_request("/v1/connected_apps/clients/#{encode_path_param(client_id)}/secrets/rotate", request, headers)
         end
       end
     end

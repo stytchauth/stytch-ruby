@@ -95,8 +95,7 @@ module Stytch
       }
       data['client_secret'] = client_secret unless client_secret.nil?
 
-      url = @connection.url_prefix + '/v1/oauth2/introspect'
-      res = post_request(url, data, headers)
+      res = post_request('/v1/oauth2/introspect', data, headers)
 
       jwt_response = res
       return nil unless jwt_response['active']
@@ -251,7 +250,7 @@ module Stytch
     def get_jwks(project_id:)
       headers = {}
       query_params = {}
-      request = request_with_query_params("/v1/sessions/jwks/#{project_id}", query_params)
+      request = request_with_query_params("/v1/sessions/jwks/#{encode_path_param(project_id)}", query_params)
       get_request(request, headers)
     end
 

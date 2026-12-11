@@ -362,7 +362,7 @@ module Stytch
         name: name
       }
 
-      put_request("/v1/webauthn/#{webauthn_registration_id}", request, headers)
+      put_request("/v1/webauthn/#{encode_path_param(webauthn_registration_id)}", request, headers)
     end
 
     # List the public key credentials of the WebAuthn Registrations or Passkeys registered to a specific User.
@@ -392,7 +392,7 @@ module Stytch
     )
       headers = {}
       query_params = {}
-      request = request_with_query_params("/v1/webauthn/credentials/#{user_id}/#{domain}", query_params)
+      request = request_with_query_params("/v1/webauthn/credentials/#{encode_path_param(user_id)}/#{encode_path_param(domain)}", query_params)
       get_request(request, headers)
     end
   end
