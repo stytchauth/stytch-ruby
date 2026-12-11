@@ -504,7 +504,7 @@ module Stytch
                                    { jwks: @jwks_cache.loader, iss: valid_issuers, verify_iss: true, aud: @project_id, verify_aud: true, algorithms: ['RS256'], nbf_leeway: clock_tolerance_seconds }
 
         session = decoded_token[0]
-        iat_time = Time.at(session['iat']).to_datetime
+        iat_time = Time.at(session['iat'])
         return nil unless iat_time + max_token_age_seconds >= Time.now
 
         session = marshal_jwt_into_session(session)
