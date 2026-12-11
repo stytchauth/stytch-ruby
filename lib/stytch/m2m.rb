@@ -117,7 +117,7 @@ module Stytch
       # Intentionally allow this to re-raise if authentication fails
       decoded_jwt = authenticate_token_local(access_token, clock_tolerance_seconds: clock_tolerance_seconds)
 
-      iat_time = Time.at(decoded_jwt['iat']).to_datetime
+      iat_time = Time.at(decoded_jwt['iat'])
 
       # Token too old
       raise JWTExpiredError if !max_token_age.nil? && (iat_time + max_token_age < Time.now)
