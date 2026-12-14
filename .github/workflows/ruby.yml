@@ -27,6 +27,20 @@ jobs:
 
       - run: bundle exec rspec
 
+  test-mldsa:
+    # The setup-ruby runners link OpenSSL 3.0, where the ML-DSA-44 specs skip.
+    runs-on: ubuntu-latest-public
+    container: ruby:3.4-trixie
+    env:
+      STYTCH_REQUIRE_MLDSA: '1'
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - run: bundle install
+
+      - run: bundle exec rspec
+
   lint:
     runs-on: ubuntu-latest-public
     steps:
