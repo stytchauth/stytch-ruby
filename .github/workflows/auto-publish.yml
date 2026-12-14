@@ -40,13 +40,26 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GEM_HOST_API_KEY: "${{ secrets.RUBYGEMS_AUTH_TOKEN }}"
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
           mkdir -p $HOME/.gem
           touch $HOME/.gem/credentials
           chmod 0600 $HOME/.gem/credentials
           printf -- "---\n:rubygems_api_key: ${GEM_HOST_API_KEY}\n" > $HOME/.gem/credentials
           gem build stytch.gemspec
-          gem push "stytch-${{ steps.version.outputs.version }}.gem"
+          if gem push "stytch-${VERSION}.gem"; then
+            exit 0
+          fi
+          # RubyGems can store the gem and still answer the push with an error page.
+          for attempt in 1 2 3 4 5; do
+            if curl -fsS -o /dev/null "https://rubygems.org/api/v2/rubygems/stytch/versions/${VERSION}.json"; then
+              echo "stytch ${VERSION} is on RubyGems despite the push error"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "stytch ${VERSION} is not on RubyGems"
+          exit 1
 
       - name: Create release
         if: steps.diff.outputs.diff != 0
