@@ -110,6 +110,16 @@ puts resp
 ```
 
 
+## Verifying JWTs locally
+
+Local JWT verification (`authenticate_jwt_local`, `authenticate_token`, `introspect_access_token_local` and the like) accepts tokens signed with RS256 or ML-DSA-44.
+
+ML-DSA-44 needs Ruby linked against OpenSSL 3.5 or newer. The SDK's ML-DSA-44 tests run on Ruby 3.4 with OpenSSL 3.5 (the `ruby:3.4-trixie` image). Ruby 2.7 and 3.0 ship an openssl gem that cannot link OpenSSL 3, so they cannot verify ML-DSA-44 tokens. On older OpenSSL builds, verifying an ML-DSA-44 token raises `Stytch::MLDSAUnsupportedError`, and RS256 tokens still verify as before. To check your Ruby:
+
+    $ ruby -ropenssl -e 'puts OpenSSL::OPENSSL_LIBRARY_VERSION'
+
+An ML-DSA-44 token whose `kid` is not in the project's JWKS raises `Stytch::JWTKeyNotFoundError`, a subclass of `JWT::DecodeError`.
+
 ## Handling Errors
 
 When possible the response will contain an `error_type` and an `error_message` that can be used to distinguish errors.

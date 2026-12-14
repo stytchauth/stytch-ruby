@@ -171,13 +171,10 @@ module Stytch
     )
       scope_claim = 'scope'
       begin
-        decoded_jwt = JWT.decode(
+        decoded_jwt = Stytch::JWTVerifier.decode(
           access_token,
-          nil,
-          true,
+          @jwks_cache,
           {
-            algorithms: ['RS256'],
-            jwks: @jwks_cache.loader,
             iss: ["stytch.com/#{@project_id}", @connection.url_prefix.to_s.chomp('/')],
             verify_iss: true,
             aud: @project_id,
