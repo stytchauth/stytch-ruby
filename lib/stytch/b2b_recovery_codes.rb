@@ -154,7 +154,7 @@ module StytchB2B
     )
       headers = {}
       query_params = {}
-      request = request_with_query_params("/v1/b2b/recovery_codes/#{organization_id}/#{member_id}", query_params)
+      request = request_with_query_params("/v1/b2b/recovery_codes/#{encode_path_param(organization_id)}/#{encode_path_param(member_id)}", query_params)
       get_request(request, headers)
     end
 

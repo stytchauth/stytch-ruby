@@ -1,5 +1,5 @@
 # frozen_string_literal: true
 
 module Stytch
-  VERSION = '11.1.7'
+  VERSION = '11.1.8'
 end

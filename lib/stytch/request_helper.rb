@@ -41,6 +41,7 @@ module Stytch
     end
 
     def request_with_query_params(path, params)
+      validate_path!(path, query: false)
       request = path
       params.compact.each_with_index do |p, i|
         request += if i.zero?
@@ -52,8 +53,13 @@ module Stytch
       request
     end
 
-    # IDs are interpolated into paths unescaped by the generated clients, so a value like
-    # "../x" would reach a different endpoint. Reject traversal and delimiter characters.
+    def encode_path_param(value)
+      value = value.to_s
+      raise ArgumentError, "Invalid path parameter: #{value.inspect}" if ['', '.', '..'].include?(value)
+
+      value.b.gsub(/[^A-Za-z0-9\-._~]/n) { |c| format('%%%02X', c.ord) }.force_encoding(Encoding::UTF_8)
+    end
+
     def validate_path!(path, query: true)
       layer = query ? path.split('?', 2).first : path
       5.times do

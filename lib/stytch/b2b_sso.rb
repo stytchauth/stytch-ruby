@@ -93,7 +93,7 @@ module StytchB2B
       headers = {}
       headers = headers.merge(method_options.to_headers) unless method_options.nil?
       query_params = {}
-      request = request_with_query_params("/v1/b2b/sso/#{organization_id}", query_params)
+      request = request_with_query_params("/v1/b2b/sso/#{encode_path_param(organization_id)}", query_params)
       get_request(request, headers)
     end
 
@@ -128,7 +128,7 @@ module StytchB2B
     )
       headers = {}
       headers = headers.merge(method_options.to_headers) unless method_options.nil?
-      delete_request("/v1/b2b/sso/#{organization_id}/connections/#{connection_id}", headers)
+      delete_request("/v1/b2b/sso/#{encode_path_param(organization_id)}/connections/#{encode_path_param(connection_id)}", headers)
     end
 
     # Authenticate a user given a token.
@@ -355,7 +355,7 @@ module StytchB2B
         request[:display_name] = display_name unless display_name.nil?
         request[:identity_provider] = identity_provider unless identity_provider.nil?
 
-        post_request("/v1/b2b/sso/oidc/#{organization_id}", request, headers)
+        post_request("/v1/b2b/sso/oidc/#{encode_path_param(organization_id)}", request, headers)
       end
 
       # Updates an existing OIDC connection.
@@ -468,7 +468,7 @@ module StytchB2B
         request[:custom_scopes] = custom_scopes unless custom_scopes.nil?
         request[:attribute_mapping] = attribute_mapping unless attribute_mapping.nil?
 
-        put_request("/v1/b2b/sso/oidc/#{organization_id}/connections/#{connection_id}", request, headers)
+        put_request("/v1/b2b/sso/oidc/#{encode_path_param(organization_id)}/connections/#{encode_path_param(connection_id)}", request, headers)
       end
     end
 
@@ -615,7 +615,7 @@ module StytchB2B
         request[:display_name] = display_name unless display_name.nil?
         request[:identity_provider] = identity_provider unless identity_provider.nil?
 
-        post_request("/v1/b2b/sso/saml/#{organization_id}", request, headers)
+        post_request("/v1/b2b/sso/saml/#{encode_path_param(organization_id)}", request, headers)
       end
 
       # Updates an existing SAML connection.
@@ -738,7 +738,7 @@ module StytchB2B
         request[:saml_encryption_private_key] = saml_encryption_private_key unless saml_encryption_private_key.nil?
         request[:allow_gateway_callback] = allow_gateway_callback unless allow_gateway_callback.nil?
 
-        put_request("/v1/b2b/sso/saml/#{organization_id}/connections/#{connection_id}", request, headers)
+        put_request("/v1/b2b/sso/saml/#{encode_path_param(organization_id)}/connections/#{encode_path_param(connection_id)}", request, headers)
       end
 
       # Used to update an existing SAML connection using an IDP metadata URL.
@@ -786,7 +786,7 @@ module StytchB2B
           metadata_url: metadata_url
         }
 
-        put_request("/v1/b2b/sso/saml/#{organization_id}/connections/#{connection_id}/url", request, headers)
+        put_request("/v1/b2b/sso/saml/#{encode_path_param(organization_id)}/connections/#{encode_path_param(connection_id)}/url", request, headers)
       end
 
       # Delete a SAML verification certificate.
@@ -826,7 +826,7 @@ module StytchB2B
       )
         headers = {}
         headers = headers.merge(method_options.to_headers) unless method_options.nil?
-        delete_request("/v1/b2b/sso/saml/#{organization_id}/connections/#{connection_id}/verification_certificates/#{certificate_id}", headers)
+        delete_request("/v1/b2b/sso/saml/#{encode_path_param(organization_id)}/connections/#{encode_path_param(connection_id)}/verification_certificates/#{encode_path_param(certificate_id)}", headers)
       end
 
       # Delete a SAML encryption private key.
@@ -864,7 +864,7 @@ module StytchB2B
       )
         headers = {}
         headers = headers.merge(method_options.to_headers) unless method_options.nil?
-        delete_request("/v1/b2b/sso/saml/#{organization_id}/connections/#{connection_id}/encryption_private_keys/#{private_key_id}", headers)
+        delete_request("/v1/b2b/sso/saml/#{encode_path_param(organization_id)}/connections/#{encode_path_param(connection_id)}/encryption_private_keys/#{encode_path_param(private_key_id)}", headers)
       end
     end
 
@@ -968,7 +968,7 @@ module StytchB2B
         request[:connection_implicit_role_assignments] = connection_implicit_role_assignments unless connection_implicit_role_assignments.nil?
         request[:group_implicit_role_assignments] = group_implicit_role_assignments unless group_implicit_role_assignments.nil?
 
-        post_request("/v1/b2b/sso/external/#{organization_id}", request, headers)
+        post_request("/v1/b2b/sso/external/#{encode_path_param(organization_id)}", request, headers)
       end
 
       # Updates an existing External SSO connection.
@@ -1024,7 +1024,7 @@ module StytchB2B
         request[:external_connection_implicit_role_assignments] = external_connection_implicit_role_assignments unless external_connection_implicit_role_assignments.nil?
         request[:external_group_implicit_role_assignments] = external_group_implicit_role_assignments unless external_group_implicit_role_assignments.nil?
 
-        put_request("/v1/b2b/sso/external/#{organization_id}/connections/#{connection_id}", request, headers)
+        put_request("/v1/b2b/sso/external/#{encode_path_param(organization_id)}/connections/#{encode_path_param(connection_id)}", request, headers)
       end
     end
   end
