@@ -624,7 +624,7 @@ module StytchB2B
     )
       headers = {}
       query_params = {}
-      request = request_with_query_params("/v1/b2b/sessions/jwks/#{project_id}", query_params)
+      request = request_with_query_params("/v1/b2b/sessions/jwks/#{encode_path_param(project_id)}", query_params)
       get_request(request, headers)
     end
 

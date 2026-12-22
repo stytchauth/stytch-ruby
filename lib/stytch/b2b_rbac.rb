@@ -89,7 +89,7 @@ module StytchB2B
       )
         headers = {}
         query_params = {}
-        request = request_with_query_params("/v1/b2b/rbac/organizations/#{organization_id}", query_params)
+        request = request_with_query_params("/v1/b2b/rbac/organizations/#{encode_path_param(organization_id)}", query_params)
         get_request(request, headers)
       end
 
@@ -142,7 +142,7 @@ module StytchB2B
           org_policy: org_policy
         }
 
-        put_request("/v1/b2b/rbac/organizations/#{organization_id}", request, headers)
+        put_request("/v1/b2b/rbac/organizations/#{encode_path_param(organization_id)}", request, headers)
       end
     end
   end

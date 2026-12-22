@@ -339,7 +339,7 @@ module Stytch
     )
       headers = {}
       query_params = {}
-      request = request_with_query_params("/v1/sessions/jwks/#{project_id}", query_params)
+      request = request_with_query_params("/v1/sessions/jwks/#{encode_path_param(project_id)}", query_params)
       get_request(request, headers)
     end
 
