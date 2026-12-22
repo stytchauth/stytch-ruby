@@ -1,5 +1,8 @@
 # frozen_string_literal: true
 
+require_relative 'errors'
+require_relative 'jwt_verifier'
+require_relative 'mldsa'
 require_relative 'request_helper'
 
 module Stytch
@@ -16,23 +19,30 @@ module Stytch
       @project_id = project_id
       @is_b2b_client = is_b2b_client
       @cache_last_update = 0
+      @mldsa_keys = {}
 
       # If jwks are provided during initialization, use them directly
-      return unless jwks
-
-      @cached_keys = { keys: usable_keys(jwks) }
-      @cache_last_update = Time.now.to_i
+      store(jwks) if jwks
     end
 
     # Returns a lambda suitable for use with JWT.decode
     def loader
       lambda do |options|
         @cached_keys = nil if options[:invalidate] && @cache_last_update < Time.now.to_i - CACHE_EXPIRY_SECONDS
-        @cached_keys ||= begin
-          @cache_last_update = Time.now.to_i
-          { keys: usable_keys(get_jwks(project_id: @project_id)['keys']) }
-        end
+        @cached_keys ||= store(get_jwks(project_id: @project_id)['keys'])
       end
+    end
+
+    # Returns nil for an unknown kid, after the same refresh that the loader does.
+    def mldsa_key(kid)
+      loader.call({})
+      key = @mldsa_keys.fetch(kid) do
+        loader.call({ invalidate: true })
+        @mldsa_keys[kid]
+      end
+      raise MLDSAUnsupportedError if key == :unsupported
+
+      key
     end
 
     # Fetches JWKS from the Stytch API using the appropriate endpoint
@@ -48,11 +58,36 @@ module Stytch
 
     private
 
-    # Keeps only the RSA keys, which are the only keys that the SDK verifies with.
-    # Some versions of the jwt gem raise an error for the whole set when it has a
-    # key type that they do not support, so other key types are dropped here.
+    def store(keys)
+      @cache_last_update = Time.now.to_i
+      @mldsa_keys = mldsa_keys(keys)
+      @cached_keys = { keys: usable_keys(keys) }
+    end
+
+    # The jwt gem's loader gets only the RSA keys, because some versions of the
+    # gem raise an error for the whole set when it has a key type they do not support.
     def usable_keys(keys)
-      keys.select { |key| (key['kty'] || key[:kty]) == 'RSA' }
+      keys.select { |key| field(key, 'kty') == 'RSA' }
+    end
+
+    # A kid maps to :unsupported when this Ruby's OpenSSL cannot load ML-DSA
+    # keys, so that verification can say why it failed.
+    def mldsa_keys(keys)
+      keys.each_with_object({}) do |key, table|
+        next unless field(key, 'kty') == 'AKP' && field(key, 'alg') == MLDSA::ALG
+
+        begin
+          table[field(key, 'kid')] = MLDSA.public_key(field(key, 'pub'))
+        rescue ArgumentError
+          next
+        rescue MLDSAUnsupportedError
+          table[field(key, 'kid')] = :unsupported
+        end
+      end
+    end
+
+    def field(key, name)
+      key[name] || key[name.to_sym]
     end
   end
 end

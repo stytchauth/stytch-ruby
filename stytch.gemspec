@@ -27,7 +27,7 @@ Gem::Specification.new do |spec|
 
   spec.add_dependency 'faraday', '>= 2.0.1', '< 3.0'
   spec.add_dependency 'json-jwt', '>= 1.13.0'
-  spec.add_dependency 'jwt', '>= 2.3.0'
+  spec.add_dependency 'jwt', '>= 2.9'
 
   spec.add_development_dependency 'prism', '~> 1.8.0'
   spec.add_development_dependency 'rspec', '~> 3.11.0'

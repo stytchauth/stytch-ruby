@@ -4,6 +4,9 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest-public
@@ -18,21 +21,35 @@ jobs:
           - '3.1'
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@a37ce9120846195fa4ece8f58b268e6043cb2f26 # v3.7.0
 
-      - uses: ruby/setup-ruby@v1
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
 
       - run: bundle exec rspec
 
+  test-mldsa:
+    # The setup-ruby runners link OpenSSL 3.0, where the ML-DSA-44 specs skip.
+    runs-on: ubuntu-latest-public
+    container: ruby:3.4-trixie
+    env:
+      STYTCH_REQUIRE_MLDSA: '1'
+
+    steps:
+      - uses: actions/checkout@a37ce9120846195fa4ece8f58b268e6043cb2f26 # v3.7.0
+
+      - run: bundle install
+
+      - run: bundle exec rspec
+
   lint:
     runs-on: ubuntu-latest-public
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@a37ce9120846195fa4ece8f58b268e6043cb2f26 # v3.7.0
 
-      - uses: ruby/setup-ruby@v1
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           # Match the minimum supported Ruby version in the gemspec.
           ruby-version: '2.7'

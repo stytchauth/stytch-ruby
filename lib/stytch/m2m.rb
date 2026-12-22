@@ -178,8 +178,8 @@ module Stytch
       valid_issuers = [default_issuer, base_url_issuer]
 
       begin
-        decoded_token = JWT.decode jwt, nil, true,
-                                   { jwks: @jwks_cache.loader, iss: valid_issuers, verify_iss: true, aud: @project_id, verify_aud: true, algorithms: ['RS256'], nbf_leeway: clock_tolerance_seconds }
+        decoded_token = Stytch::JWTVerifier.decode jwt, @jwks_cache,
+                                                   { iss: valid_issuers, verify_iss: true, aud: @project_id, verify_aud: true, nbf_leeway: clock_tolerance_seconds }
         decoded_token[0]
       rescue JWT::InvalidIssuerError
         raise JWTInvalidIssuerError

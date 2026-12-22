@@ -1,3 +1,6 @@
+require 'jwt'
+require 'openssl'
+
 module Stytch
   class JWTInvalidIssuerError < StandardError
     def initialize(msg = 'JWT issuer did not match')
@@ -19,6 +22,18 @@ module Stytch
 
   class JWTIncorrectAlgorithmError < StandardError
     def initialize(msg = 'JWT algorithm is incorrect')
+      super
+    end
+  end
+
+  class JWTKeyNotFoundError < JWT::DecodeError
+    def initialize(kid)
+      super("Could not find ML-DSA-44 public key for kid #{kid}")
+    end
+  end
+
+  class MLDSAUnsupportedError < StandardError
+    def initialize(msg = "Verifying ML-DSA-44 JWTs needs Ruby linked against OpenSSL 3.5 or newer, and this Ruby has #{OpenSSL::OPENSSL_LIBRARY_VERSION}")
       super
     end
   end
